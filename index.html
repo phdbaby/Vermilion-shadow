@@ -1,0 +1,451 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"/>
+<meta name="color-scheme" content="light"/>
+<link rel="icon" href="data:,"/>
+<title>去天尺五 Reasoning Game</title>
+<style>
+:root{
+  --paper:#f7ecd2; --paper2:#efe0bc; --ink:#221a14; --ink2:#4a3d2e;
+  --red:#8c1d18; --red2:#b3271e; --gold:#c49a3c; --gold2:#8a6d2b;
+  --jade:#2f5d50; --card:#fffaf0; --line:#d8c49a;
+  --bottom-padding:0px;
+}
+*{box-sizing:border-box}
+body{margin:0;background:#1a1512;color:var(--ink);font-family:"Noto Serif TC","Songti TC",serif;padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px))}
+button{font-family:inherit;cursor:pointer}
+.topWrap{background:linear-gradient(180deg,#17110e 0%,#2b1d16 55%,#3a2418 100%);color:#f7ecd2;overflow:hidden;position:relative}
+.roof{width:100%;display:block}
+.topBar{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px 0}
+.pillBtn{min-height:44px;padding:10px 14px;border-radius:999px;border:1px solid rgba(247,236,210,.5);background:rgba(255,255,255,.08);color:#f7ecd2;font-size:15px}
+.pillBtn.gold{background:var(--gold);color:#221a14;border-color:var(--gold);font-weight:800}
+.hero{padding:6px 18px 18px;text-align:center;position:relative}
+.hero h1{margin:6px 0 4px;font-size:34px;letter-spacing:.08em;line-height:1.1}
+.hero h1 span{color:#e8b84b}
+.hero p{margin:4px 0;color:#e9dcc0;font-size:15px;line-height:1.6}
+.lanterns{display:flex;justify-content:center;gap:18px;font-size:22px}
+.stats{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.stat{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);padding:8px 12px;border-radius:999px;font-size:13px}
+.progress{display:flex;gap:6px;padding:0 12px 14px;overflow:hidden;flex-wrap:wrap;justify-content:center}
+.step{flex:1;min-width:52px;text-align:center;font-size:12px;padding:8px 4px;border-radius:10px;background:rgba(255,255,255,.08);color:#cbbfa5;border:1px solid rgba(255,255,255,.12)}
+.step.active{background:var(--red);color:#fff;border-color:#e8b84b}
+.step.done{background:var(--jade);color:#fff}
+.main{max-width:860px;margin:0 auto;padding:16px 14px 28px}
+.sheet{background:var(--paper);background-image:radial-gradient(#00000008 1px,transparent 1px);background-size:18px 18px;border:1px solid var(--line);border-radius:18px;padding:18px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+.sheet h2{margin:0 0 8px;font-size:24px;color:var(--red);line-height:1.3}
+.sheet h3{margin:16px 0 8px;font-size:18px}
+.lead{font-size:16.5px;line-height:1.85;color:var(--ink2)}
+.seal{display:inline-block;background:var(--red);color:#fff;padding:4px 10px;border-radius:6px;font-size:13px;letter-spacing:.15em;transform:rotate(-2deg)}
+.btn{width:100%;min-height:56px;border:none;border-radius:14px;padding:14px 16px;font-size:17px;font-weight:800;margin-top:10px}
+.btn-red{background:var(--red);color:#fff}
+.btn-gold{background:linear-gradient(180deg,#e3b84e,#c49a3c);color:#221a14}
+.btn-ghost{background:#fff;border:1.5px solid var(--line);color:var(--ink)}
+.btn-jade{background:var(--jade);color:#fff}
+.btn:disabled{opacity:.45}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+@media(max-width:560px){.grid{grid-template-columns:1fr}.hero h1{font-size:30px}}
+.locCard,.susCard,.evCard{text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:16px;min-height:110px;width:100%}
+.locCard b,.susCard b{font-size:18px;display:block;margin-bottom:6px}
+.locCard p,.susCard p{margin:0;color:var(--ink2);line-height:1.6;font-size:15px}
+.badge{display:inline-block;font-size:12px;padding:3px 8px;border-radius:999px;background:#efe0bc;border:1px solid var(--gold);margin-top:8px}
+.badge.done{background:#dcebe6;border-color:var(--jade);color:var(--jade)}
+.hotspot{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:10px;min-height:56px;font-size:16px}
+.hotspot small{display:block;color:var(--ink2);margin-top:4px;line-height:1.5;font-weight:400}
+.dialogue{background:#fff;border-left:5px solid var(--gold);padding:14px 16px;border-radius:0 12px 12px 0;line-height:1.8;margin-top:12px;font-size:16px}
+.feedback{padding:14px;border-radius:12px;line-height:1.7;margin-top:12px;font-size:15.5px}
+.feedback.ok{background:#e6f2ec;border:1px solid #9fc4b2}
+.feedback.bad{background:#fdecec;border:1px solid #e5a3a3}
+.feedback.info{background:#fff3cd;border:1px solid #e8c87a}
+.evGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+@media(max-width:560px){.evGrid{grid-template-columns:1fr}}
+.evPick{text-align:left;background:#fff;border:2px solid var(--line);border-radius:14px;padding:14px;min-height:64px}
+.evPick.selected{border-color:var(--red);background:#fff1f0}
+.timelineBtn{width:100%;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:16px;margin-top:10px;font-size:16px;min-height:56px}
+.timelineBtn.picked{border-color:var(--jade);background:#eaf4f0}
+.orderNum{display:inline-flex;width:28px;height:28px;border-radius:50%;background:var(--jade);color:#fff;align-items:center;justify-content:center;margin-right:8px;font-weight:900}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:flex-end;justify-content:center;z-index:50}
+.modal.open{display:flex}
+.modalBox{background:var(--paper);width:100%;max-width:860px;max-height:88vh;overflow:auto;border-radius:20px 20px 0 0;padding:18px 16px 28px}
+.modalBox h3{margin-top:0;color:var(--red);font-size:22px}
+.evItem{background:#fff;border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin-top:10px;line-height:1.7}
+.evItem b{color:var(--red)}
+.mapBox{background:#2f241b;border-radius:16px;padding:14px;color:#f7ecd2;margin-top:12px}
+.mapGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.ward{background:#4a3423;border:1px solid #c49a3c55;padding:12px 6px;text-align:center;border-radius:10px;font-size:13px;line-height:1.4}
+.ward.hot{background:var(--red);border-color:#e8b84b;font-weight:800}
+.footerNote{text-align:center;color:#8a7a5f;font-size:13px;line-height:1.6;padding:10px}
+select{width:100%;min-height:56px;font-size:16px;padding:12px;border-radius:12px;border:1.5px solid var(--line);background:#fff;margin-top:6px;font-family:inherit}
+label{font-weight:800;display:block;margin-top:14px}
+.rank{font-size:56px;text-align:center;color:var(--red);font-weight:900;line-height:1}
+</style>
+</head>
+<body>
+<div class="topWrap">
+  <svg class="roof" viewBox="0 0 800 54" preserveAspectRatio="none" height="54" aria-hidden="true"><path d="M0 54 L40 22 L90 34 L140 14 L200 30 L260 10 L330 28 L400 8 L470 28 L540 12 L610 30 L670 16 L730 32 L770 20 L800 34 L800 54 Z" fill="#0f0b09"/><path d="M20 54 L60 30 L110 42 L170 24 L230 40 L300 22 L370 40 L440 20 L510 38 L580 24 L650 40 L710 26 L760 38 L800 46 L800 54 Z" fill="#241812" opacity=".9"/></svg>
+  <div class="topBar">
+    <button class="pillBtn" onclick="toggleLang()" id="langBtn">🌐 English</button>
+    <div style="display:flex;gap:8px">
+      <button class="pillBtn" onclick="openNotebook()">📒 <span data-ui="notebook">證據冊</span></button>
+      <button class="pillBtn" onclick="restartGame()">↺ <span data-ui="restart">重開</span></button>
+    </div>
+  </div>
+  <div class="hero">
+    <div class="lanterns">🏮 &nbsp;🏮&nbsp; 🏮</div>
+    <div class="seal" id="sealText">大唐 · 長安</div>
+    <h1 id="gameTitle">去天尺五 <span>· 朱雀影</span></h1>
+    <p id="gameSub">崇德坊盧府命案 — 鬼影是假，人心是真。<br>An original Tang-dynasty detective case in Chang'an.</p>
+    <div class="stats">
+      <div class="stat">⭐ <span data-ui="score">分數</span>: <b id="scoreVal">100</b></div>
+      <div class="stat">📒 <span data-ui="evidence">證據</span>: <b id="evCount">0 / 8</b></div>
+      <div class="stat">💡 <span data-ui="hints">提示</span>: <b id="hintCount">0</b></div>
+    </div>
+  </div>
+  <div class="progress" id="progressBar"></div>
+</div>
+
+<main class="main">
+  <div class="sheet" id="gameArea"></div>
+  <p class="footerNote" id="footerNote">原創案件 · 人物與情節皆為虛構，靈感來自唐朝長安的坊市與門第世界<br>Original case — all characters are fictional.</p>
+</main>
+
+<div class="modal" id="notebookModal" role="dialog" aria-modal="true">
+  <div class="modalBox">
+    <h3>📒 <span id="nbTitle">證據冊 Evidence Notebook</span></h3>
+    <div id="notebookList"></div>
+    <button class="btn btn-red" onclick="closeNotebook()">關閉 Close</button>
+  </div>
+</div>
+
+<div class="modal" id="hintModal" role="dialog" aria-modal="true">
+  <div class="modalBox">
+    <h3>💡 提示 Hint</h3>
+    <div id="hintText" class="lead"></div>
+    <button class="btn btn-gold" onclick="closeHint()">知道了 Got it</button>
+  </div>
+</div>
+
+<div class="modal" id="restartModal" role="dialog" aria-modal="true">
+  <div class="modalBox">
+    <h3>↺ 重新開始？ Restart?</h3>
+    <p class="lead">重新開始本案？進度會清除。<br>Restart the case? Progress will be cleared.</p>
+    <button class="btn btn-red" onclick="doRestart()">確定重開 Restart</button>
+    <button class="btn btn-ghost" onclick="document.getElementById('restartModal').classList.remove('open')">取消 Cancel</button>
+  </div>
+</div>
+
+<script>
+var L='zh';
+function T(zh,en){ return L==='zh'? zh : en; }
+function uiText(){
+  var dict={
+    notebook:{zh:'證據冊',en:'Notebook'}, restart:{zh:'重開',en:'Restart'},
+    score:{zh:'分數',en:'Score'}, evidence:{zh:'證據',en:'Evidence'}, hints:{zh:'提示',en:'Hints'}
+  };
+  document.querySelectorAll('[data-ui]').forEach(function(el){ var k=el.getAttribute('data-ui'); el.textContent=dict[k][L]; });
+  document.getElementById('langBtn').textContent = L==='zh' ? '🌐 English' : '🌐 繁體中文';
+  document.getElementById('gameTitle').innerHTML = L==='zh' ? '去天尺五 <span>· 朱雀影</span>' : 'Close to Heaven <span>· The Vermilion Shadow</span>';
+  document.getElementById('gameSub').innerHTML = L==='zh' ? '崇德坊盧府命案 — 鬼影是假，人心是真。<br>An original Tang-dynasty detective case in Chang\'an.' : 'A murder in Chongde Ward — the ghost is fake, the human heart is real.<br>An original Tang-dynasty detective case.';
+  document.getElementById('sealText').textContent = L==='zh' ? '大唐 · 長安' : 'Tang Dynasty · Chang\'an';
+}
+function toggleLang(){ L = L==='zh'?'en':'zh'; uiText(); render(); }
+
+var EVIDENCE=[
+ {id:'tea', icon:'🍵', zh:'烏頭茶盞', en:'Aconite Tea Cup', dzh:'書房茶盞底有烏頭粉末殘渣，帶微苦氣味。盧彥卿是中毒而死，不是鬼魂索命。', den:'Aconite powder residue at the bottom of the study tea cup. Lu Yanqing was poisoned — no ghost killed him.'},
+ {id:'bolt', icon:'🧵', zh:'門閂絲線與水漬', en:'Bolt, Silk Thread & Water Mark', dzh:'內門閂上有極細絲線磨痕，閂下有水漬。有人離房後從門縫拉線落閂，製造密室。', den:'Fine silk-thread abrasion on the inner bolt and a water mark below it. Someone pulled a thread from outside to drop the bolt — a fake locked room.'},
+ {id:'lantern', icon:'🏮', zh:'紅燈籠碎片與磷粉', en:'Red Lantern Fragment & Phosphorus', dzh:'窗外拾得紅燈籠碎片，沾有磷粉。磷粉遇空氣微光，所謂「鬼火紅影」是燈籠把戲。', den:'A red lantern fragment outside the window, dusted with phosphorus that glows faintly. The “ghostly red shadow” was a lantern trick.'},
+ {id:'ledger', icon:'📖', zh:'帳本缺頁', en:'Missing Ledger Page', dzh:'盧府帳本被撕去一頁，正是記錄昭明經手田產銀錢的那一頁。缺口是新撕的。', den:'A page was freshly torn from the Lu household ledger — exactly the page recording money Zhaoming handled for land sales.'},
+ {id:'seal', icon:'🔴', zh:'偽造地契與私印蠟', en:'Forged Deed & Seal Wax', dzh:'正廳暗格有偽造地契，邊角沾盧氏私印的紅蠟。有人私刻／盜用私印賣祖產。', den:'A forged land deed hidden in the hall, with red wax from the Lu private seal on its corner. Someone used the seal to sell ancestral land.'},
+ {id:'iou', icon:'📜', zh:'賭坊欠條', en:'Gambling IOU', dzh:'西市商會存檔：盧昭明欠賭坊三百貫，限本月清償，押字正是昭明筆跡。', den:'Guild archive: Lu Zhaoming owes the gambling house 300 strings of cash, due this month. The signature is his.'},
+ {id:'order', icon:'🧾', zh:'燈籠訂單收據', en:'Lantern Order Receipt', dzh:'作坊收據：盧昭明三日前訂製特大紅燈籠一盞、磷粉一包，要求夜間送至盧府後門。落款：昭明。', den:'Workshop receipt: Three days ago Zhaoming ordered one extra-large red lantern and phosphorus, to be delivered at night to the Lu back gate. Signed: Zhaoming.'},
+ {id:'boots', icon:'👢', zh:'梅花靴印拓片', en:'Plum-Blossom Boot Print', dzh:'書房窗外泥地靴印是梅花底紋。盧府只有昭明的靴子是梅花底，蘇曼娘穿繡鞋、陳九郎穿草鞋。', den:'The muddy boot print outside the study has a plum-blossom sole. Only Zhaoming wears such boots; Su wears embroidered shoes, Chen wears straw sandals.'},
+];
+function evName(id){ var e=EVIDENCE.find(function(x){return x.id===id}); return e? (L==='zh'? e.zh:e.en):id; }
+function hasEv(id){ return S.ev.indexOf(id)>=0; }
+
+var S;
+function resetState(){ S={view:'briefing', loc:null, suspect:null, ev:[], score:100, hints:0, mistakes:0, contra:{boots:false, order:false}, talked:{}, timelinePick:[], timelineSolved:false, hintStage:{}, acc:{culprit:'',motive:'',method:''}}; }
+resetState();
+
+var CHAPTERS=[{zh:'卷首',en:'Briefing'},{zh:'搜查',en:'Search'},{zh:'問訊',en:'Ask'},{zh:'對質',en:'Confront'},{zh:'推理',en:'Deduce'},{zh:'指認',en:'Accuse'},{zh:'結案',en:'Ending'}];
+function chapterIdx(){
+ if(S.view==='briefing')return 0; if(S.view==='investigate'||S.view==='location')return 1;
+ if(S.view==='suspects'||S.view==='suspect')return 2; if(S.view==='contradiction')return 3;
+ if(S.view==='timeline')return 4; if(S.view==='accuse')return 5; if(S.view==='ending')return 6; return 0;
+}
+function updateTop(){
+ document.getElementById('scoreVal').textContent=S.score;
+ document.getElementById('evCount').textContent=S.ev.length+' / 8';
+ document.getElementById('hintCount').textContent=S.hints;
+ var ci=chapterIdx(), html='';
+ CHAPTERS.forEach(function(c,i){ html+='<div class="step '+(i===ci?'active':(i<ci?'done':''))+'">'+(L==='zh'?c.zh:c.en)+'</div>'; });
+ document.getElementById('progressBar').innerHTML=html;
+}
+function addEv(id){
+ if(!hasEv(id)){ S.ev.push(id); var e=EVIDENCE.find(function(x){return x.id===id}); showFeedbackEv=e; }
+ updateTop();
+}
+function penalize(n){ S.score=Math.max(0,S.score-n); S.mistakes++; updateTop(); }
+function hintFor(key){
+ var hints={
+  search:[T('先把四個地點都走一遍，每處點開所有可查的地方。','Visit all 4 locations and tap every hotspot.'),T('書房最重要：茶盞、門閂、窗外都要查。','The study matters most: tea cup, bolt, and outside the window.'),T('八件證據分布：書房3、正廳2、商會1、作坊2。','8 evidences: Study 3, Hall 2, Guild 1, Workshop 2.')],
+  contra_boots:[T('昭明說整夜沒出房。哪件證據能證明他到過書房窗外？','Zhaoming says he never left his room. What proves he was outside the study window?'),T('想想泥地、靴底花紋。','Think mud and boot-sole pattern.'),T('答案是「梅花靴印拓片」。','Answer: Plum-Blossom Boot Print.')],
+  contra_order:[T('陳九郎說沒為盧府做過大燈籠。作坊裡有什麼白紙黑字？','Chen says he never made a big lantern for the Lu family. What written proof is in the workshop?'),T('是一張有落款的收據。','It is a signed receipt.'),T('答案是「燈籠訂單收據」。','Answer: Lantern Order Receipt.')],
+  timeline:[T('先找最早：酉時商人離開。再找最晚：子時發現屍體。','Earliest: merchant leaves at You hour. Latest: body found at Zi hour.'),T('下毒要在喝茶之後、鬼影之前。','Poisoning comes after tea is served, before the ghost shadow.'),T('正確順序：蘇離開 → 寫遺囑 → 送毒茶 → 紅影落閂 → 發現屍體。','Order: Su leaves → Will written → Poison tea → Red shadow & bolt → Body found.')],
+  accuse:[T('兇手必須同時符合：有賭債、能用私印、訂了燈籠、靴印吻合。只有一人全中。','The culprit must match ALL: gambling debt, seal access, lantern order, boot print. Only one person matches all.'),T('動機與「改遺囑、賣祖產」有關。手法包含毒茶、絲線密室、燈籠鬼影三部分。','Motive is about the changed will and sold land. Method includes poison tea + thread locked-room + lantern ghost.'),T('兇手：盧昭明。動機：阻止改遺囑並掩蓋侵吞賭債。手法：烏頭毒茶＋絲線落閂＋紅燈籠磷粉。','Culprit: Lu Zhaoming. Motive: stop the will change & hide embezzlement/debt. Method: aconite tea + thread bolt + phosphorus lantern.')]
+ };
+ var arr=hints[key]||hints.search; var st=S.hintStage[key]||0; var txt=arr[Math.min(st,arr.length-1)];
+ S.hintStage[key]=st+1; S.hints++; if(st>0) penalize(3);
+ document.getElementById('hintText').textContent=txt; document.getElementById('hintModal').classList.add('open'); updateTop();
+}
+function closeHint(){ document.getElementById('hintModal').classList.remove('open'); render(); }
+function openNotebook(){
+ var el=document.getElementById('notebookList');
+ if(S.ev.length===0) el.innerHTML='<p class="lead">'+T('還沒有證據。去長安各處搜查吧。','No evidence yet. Search Chang\'an first.')+'</p>';
+ else el.innerHTML=S.ev.map(function(id){ var e=EVIDENCE.find(function(x){return x.id===id}); return '<div class="evItem">'+e.icon+' <b>'+(L==='zh'?e.zh:e.en)+'</b><br>'+(L==='zh'?e.dzh:e.den)+'</div>'; }).join('');
+ document.getElementById('notebookModal').classList.add('open');
+}
+function closeNotebook(){ document.getElementById('notebookModal').classList.remove('open'); }
+function restartGame(){ document.getElementById('restartModal').classList.add('open'); }
+function doRestart(){ document.getElementById('restartModal').classList.remove('open'); resetState(); uiText(); render(); window.scrollTo(0,0); }
+function go(view,extra){ S.view=view; if(extra){ for(var k in extra) S[k]=extra[k]; } render(); window.scrollTo({top:0,behavior:'smooth'}); }
+
+var LOCATIONS=[
+ {id:'study', icon:'🕯️', zh:'案發現場 · 盧府書房', en:'Crime Scene · Lu Study', dzh:'門從內反鎖，窗半掩，茶香未散。盧彥卿伏案而亡，面色發青。', den:'Door barred from inside, window ajar, tea scent lingering. Lu Yanqing lies dead at his desk, face bluish.'},
+ {id:'hall', icon:'🏛️', zh:'盧府正廳與暗格', en:'Lu Residence · Main Hall', dzh:'五姓望族的正廳，祖宗牌位森然。管家說，老爺昨夜要改家產安排。', den:'Hall of a great clan, ancestral tablets in rows. The steward says the master planned to change the inheritance last night.'},
+ {id:'guild', icon:'🧶', zh:'西市 · 絲綢商會', en:'West Market · Silk Guild', dzh:'商會帳房存著各家往來。蘇曼娘是會首，與盧家既合作又爭利。', den:'The guild keeps business records. Su Manniang leads it — partner and rival of the Lu family.'},
+ {id:'workshop', icon:'🏮', zh:'崇德坊 · 燈籠作坊', en:'Chongde Ward · Lantern Workshop', dzh:'陳九郎的作坊堆滿竹骨與紅紙，角落有淡淡藥粉味。', den:'Chen Jiulang\'s workshop is full of bamboo frames and red paper, with a faint chemical smell in the corner.'},
+];
+var HOTSPOTS={
+ study:[
+  {ev:'tea', zh:'查驗茶盞與銀針', en:'Examine tea cup & silver needle', dzh:'銀針探入殘茶，針尖微黑；盞底有粉末。', den:'Silver needle darkens in the dregs; powder at the cup bottom.'},
+  {ev:'bolt', zh:'檢查門閂與門縫', en:'Check the door bolt & gap', dzh:'門閂完好，卻有絲線磨痕與水漬——密室是人做的。', den:'Bolt intact, but thread marks and water stains — the locked room was man-made.'},
+  {ev:'lantern', zh:'推窗查看窗外泥地', en:'Open window, check mud outside', dzh:'窗外有紅燈籠碎片、磷粉，還有一枚清晰靴印。你拓下了靴印。額外取得：梅花靴印（已自動併入證據）。', den:'Outside: lantern fragment, phosphorus, and a clear boot print — you copy the print too.', extra:'boots'},
+ ],
+ hall:[
+  {ev:'ledger', zh:'翻查祖產帳本', en:'Search the ancestral ledger', dzh:'帳本有一頁被新撕去，缺口毛邊未舊。', den:'A freshly torn page in the ledger, edges still rough.'},
+  {ev:'seal', zh:'打開正廳暗格', en:'Open the hidden compartment', dzh:'暗格裡有偽造地契，紅蠟是盧氏私印的蠟。', den:'Inside: a forged deed with Lu private-seal wax.'},
+  {ev:null, zh:'詢問牌位旁的香灰', en:'Look at ash by the tablets', dzh:'香灰整齊，昨夜正廳無人久留。這不是證據，但排除了正廳作案。', den:'Ash is neat; no one lingered here last night. Not evidence, but it rules out the hall.'},
+ ],
+ guild:[
+  {ev:'iou', zh:'調閱商會存檔欠條', en:'Check guild archive IOUs', dzh:'你找到盧昭明的賭坊欠條副本，商會因他以盧家信用作保而留檔。', den:'You find a copy of Zhaoming\'s gambling IOU — the guild kept it because he used Lu credit as guarantee.'},
+  {ev:null, zh:'聽掌櫃說昨夜交易', en:'Ask the clerk about last night', dzh:'掌櫃證實：酉時蘇曼娘與盧彥卿談成合作，盧彥卿親筆寫了「與商會合股」——他想讓商家進盧家生意，族中有人極力反對。', den:'Clerk confirms: at You hour Su and Lu agreed to a partnership. Lu wanted merchants in the family business — someone in the clan strongly opposed it.'},
+  {ev:null, zh:'看蘇曼娘的繡鞋', en:'Notice Su\'s shoes', dzh:'蘇曼娘穿軟底繡鞋，絕對留不下深靴印。記在心裡即可。', den:'Su wears soft embroidered shoes — she could never leave a deep boot print.'},
+ ],
+ workshop:[
+  {ev:'order', zh:'翻作坊訂單簿', en:'Search the order book', dzh:'訂單簿白紙黑字，落款刺眼。', den:'The order book is clear, and the signature is damning.'},
+  {ev:null, zh:'查看磷粉罐與竹骨', en:'Check phosphorus jar & frames', dzh:'磷粉罐少了一包，與書房碎片上的磷粉同色同味。陳九郎說磷粉是客人自帶配方，他只照做燈籠。', den:'One packet of phosphorus is missing, matching the fragment. Chen says the customer brought the request; he only built the lantern.'},
+  {ev:null, zh:'看陳九郎的草鞋', en:'Notice Chen\'s straw sandals', dzh:'陳九郎穿草鞋，腳下全是竹屑，沒有泥靴印。', den:'Chen wears straw sandals covered in bamboo shavings — no muddy boots.'},
+ ]
+};
+
+var SUSPECTS=[
+ {id:'zhaoming', icon:'👨', zh:'盧昭明', en:'Lu Zhaoming', roleZh:'侄子 · 嗣子人選', roleEn:'Nephew · Heir candidate', dzh:'衣冠整齊，眼下發青。他說：「叔父待我如子，我整夜在房中讀書，怎會害他？」', den:'Neatly dressed, dark circles under his eyes. “My uncle treated me like a son. I read all night — how could I harm him?”'},
+ {id:'su', icon:'👩', zh:'蘇曼娘', en:'Su Manniang', roleZh:'西市商會會首', roleEn:'Silk Guild Leader', dzh:'商人女子，言語爽利。她與盧家爭過絲價，卻在昨夜剛談成合股。', den:'A merchant woman, sharp and direct. She fought the Lu family over silk prices, yet just agreed to partner with them last night.'},
+ {id:'chen', icon:'🧑', zh:'陳九郎', en:'Chen Jiulang', roleZh:'燈籠匠人', roleEn:'Lantern Craftsman', dzh:'手上有竹刺與紅紙屑。他一聽「大燈籠」就臉色發白。', den:'Bamboo splinters and red paper on his hands. He pales at the mention of a “big lantern”.'},
+ {id:'zhou', icon:'👴', zh:'周福（周伯）', en:'Zhou Fu (Uncle Zhou)', roleZh:'盧府老管家', roleEn:'Old Steward', dzh:'在盧府四十年。他證實：昨夜戌時是昭明親自端茶進書房，說要向叔父請安。', den:'Forty years in the Lu house. He confirms: at Xu hour, Zhaoming himself carried tea into the study to “pay respects”.'},
+];
+
+function render(){
+ updateTop();
+ var a=document.getElementById('gameArea');
+ if(S.view==='briefing') a.innerHTML=viewBriefing();
+ else if(S.view==='investigate') a.innerHTML=viewInvestigate();
+ else if(S.view==='location') a.innerHTML=viewLocation();
+ else if(S.view==='suspects') a.innerHTML=viewSuspects();
+ else if(S.view==='suspect') a.innerHTML=viewSuspect();
+ else if(S.view==='contradiction') a.innerHTML=viewContradiction();
+ else if(S.view==='timeline') a.innerHTML=viewTimeline();
+ else if(S.view==='accuse') a.innerHTML=viewAccuse();
+ else if(S.view==='ending') a.innerHTML=viewEnding();
+}
+
+function viewBriefing(){
+ return '<span class="seal">'+T('第一卷 · 卷首','Chapter 1 · Briefing')+'</span>'+
+ '<h2 style="margin-top:12px">'+T('去天尺五，離天子只有五尺——離真相，也只有五步。','So close to the throne — and only five steps from the truth.')+'</h2>'+
+ '<p class="lead">'+T('唐·長安，崇德坊緊鄰皇城，住的不是王公就是望族，人稱「去天尺五」。','Tang Chang\'an. Chongde Ward sits beside the Imperial City — home to nobles and great clans, nicknamed “five feet from heaven”.')+'</p>'+
+ '<p class="lead">'+T('昨夜，望族盧氏家主 <b>盧彥卿</b> 死在反鎖的書房裡。子時，坊中多人看見一道<b>紅色鬼影</b>飄過盧府屋簷，隨即書房傳出瓷器碎裂聲。今晨破門，盧彥卿伏案而亡，茶盞在側，門閂完好——像極了鬼魂作祟。','Last night, clan head <b>Lu Yanqing</b> died in his locked study. At midnight, many saw a <b>red ghostly shadow</b> drift over the Lu roof. This morning the door was forced: Lu dead at his desk, tea beside him, bolt intact — as if a ghost did it.')+'</p>'+
+ '<p class="lead">'+T('你是金吾衛請來的查案人。你的任務：<b>搜查四處 → 問訊四人 → 用證據拆穿謊言 → 排好時序 → 指認真兇、動機與手法</b>。所有破案所需的事實，都藏在遊戲裡，沒有天外飛來的答案。','You are the investigator. Your mission: <b>search 4 places → question 4 people → break lies with evidence → order the timeline → accuse culprit, motive & method</b>. Every fact you need is hidden in the game — fair play, no tricks.')+'</p>'+
+ '<div class="mapBox"><b>🗺️ '+T('長安坊圖 · 崇德坊一帶','Chang\'an Ward Map · Around Chongde')+'</b><div class="mapGrid">'+
+ '<div class="ward">皇城<br>Imperial City</div><div class="ward hot">崇德坊<br>盧府 Lu House</div><div class="ward">崇仁坊</div><div class="ward">西市<br>West Market</div><div class="ward hot">燈籠作坊<br>Workshop</div><div class="ward">朱雀大街<br>Zhuque Ave.</div></div></div>'+
+ '<button class="btn btn-red" onclick="go(\'investigate\')">'+T('開始搜查 →','Start Investigation →')+'</button>'+
+ '<button class="btn btn-ghost" onclick="openNotebook()">📒 '+T('打開證據冊','Open Notebook')+'</button>';
+}
+
+function viewInvestigate(){
+ var done=S.ev.length;
+ var html='<span class="seal">'+T('第二卷 · 搜查','Chapter 2 · Search')+'</span><h2 style="margin-top:12px">'+T('搜查長安四處','Search Four Places')+'</h2>'+
+ '<p class="lead">'+T('點進每個地點，逐一查驗。共 <b>8 件關鍵證據</b>，集滿才能看清全貌。目前：','Tap each place and examine everything. There are <b>8 key evidences</b>. Collected:')+' <b>'+done+' / 8</b></p><div class="grid">';
+ LOCATIONS.forEach(function(loc){
+   var evsInLoc = HOTSPOTS[loc.id].filter(function(h){return h.ev}).map(function(h){return h.ev});
+   if(loc.id==='study') evsInLoc.push('boots');
+   var got=evsInLoc.filter(function(id){return hasEv(id)}).length;
+   html+='<button class="locCard" onclick="go(\'location\',{loc:\''+loc.id+'\'})"><b>'+loc.icon+' '+(L==='zh'?loc.zh:loc.en)+'</b><p>'+(L==='zh'?loc.dzh:loc.den)+'</p><span class="badge '+(got===evsInLoc.length?'done':'')+'">'+T('證據','Evidence')+' '+got+' / '+evsInLoc.length+'</span></button>';
+ });
+ html+='</div>';
+ if(done>=6) html+='<div class="feedback ok">'+T('證據已足夠撐起問訊。集滿 8 件會讓推理更穩。','You have enough to start questioning. All 8 will make deduction safer.')+'</div><button class="btn btn-red" onclick="go(\'suspects\')">'+T('前往問訊四人 →','Question the Four →')+'</button>';
+ else html+='<div class="feedback info">'+T('集滿至少 6 件證據後，問訊就會開啟。卡住時可用提示。','Collect at least 6 evidences to unlock questioning.')+'</div>';
+ html+='<button class="btn btn-ghost" onclick="hintFor(\'search\')">💡 '+T('提示（分級，越後越直接）','Hint (tiered)')+'</button>';
+ html+='<button class="btn btn-ghost" onclick="openNotebook()">📒 '+T('證據冊','Notebook')+'</button>';
+ return html;
+}
+
+function viewLocation(){
+ var loc=LOCATIONS.find(function(x){return x.id===S.loc});
+ var html='<button class="btn btn-ghost" style="width:auto;padding:10px 16px" onclick="go(\'investigate\')">← '+T('回搜查地圖','Back to Search')+'</button>'+
+ '<h2 style="margin-top:14px">'+loc.icon+' '+(L==='zh'?loc.zh:loc.en)+'</h2><p class="lead">'+(L==='zh'?loc.dzh:loc.den)+'</p>';
+ if(S.lastMsg) html+='<div class="feedback '+(S.lastBad?'bad':'ok')+'">'+S.lastMsg+'</div>';
+ HOTSPOTS[S.loc].forEach(function(h,i){
+   var got=h.ev && hasEv(h.ev);
+   html+='<button class="hotspot" onclick="tapHotspot(\''+S.loc+'\','+i+')">'+(got?'✅ ':'🔍 ')+(L==='zh'?h.zh:h.en)+'<small>'+(L==='zh'?h.dzh:h.den)+'</small></button>';
+ });
+ html+='<button class="btn btn-gold" onclick="go(\'investigate\')">'+T('查完 · 回到四處搜查','Done · Back to Places')+'</button>';
+ S.lastMsg=null; S.lastBad=false;
+ return html;
+}
+function tapHotspot(locId,i){
+ var h=HOTSPOTS[locId][i];
+ if(h.ev && !hasEv(h.ev)){ addEv(h.ev); S.lastMsg='📒 '+T('取得證據：','Evidence gained: ')+evName(h.ev); }
+ if(h.extra && !hasEv(h.extra)){ addEv(h.extra); S.lastMsg=(S.lastMsg?S.lastMsg+'<br>':'')+'📒 '+T('取得證據：','Evidence gained: ')+evName(h.extra); }
+ if(!h.ev && !h.extra) S.lastMsg=T('你記下了這條線索（在上方說明裡）。它會幫你排除錯誤人選。','Noted. This clue helps you rule out wrong suspects.');
+ if(h.ev && hasEv(h.ev) && !S.lastMsg) S.lastMsg=T('這裡已經查過了。','Already examined.');
+ render();
+}
+
+function viewSuspects(){
+ var both=S.contra.boots && S.contra.order;
+ var html='<span class="seal">'+T('第三卷 · 問訊','Chapter 3 · Interrogation')+'</span><h2 style="margin-top:12px">'+T('問訊四人','The Four Suspects')+'</h2>'+
+ '<p class="lead">'+T('點開每個人問話。有些問題要先有證據才問得出來。留意誰在說謊——你有兩次「出示證據對質」的機會，拆穿後才能進入推理。','Tap a person to question them. Some questions need evidence first. Watch for lies — you must break 2 lies by presenting evidence.')+'</p>'+
+ '<div class="feedback '+(both?'ok':'info')+'">'+T('對質進度：靴印對質 ','Confrontations: Boot-print ')+(S.contra.boots?'✅':'⬜')+' · '+T('燈籠訂單對質 ','Lantern-order ')+(S.contra.order?'✅':'⬜')+'</div><div class="grid">';
+ SUSPECTS.forEach(function(s){
+   html+='<button class="susCard" onclick="go(\'suspect\',{suspect:\''+s.id+'\'})"><b>'+s.icon+' '+(L==='zh'?s.zh:s.en)+'</b><p>'+(L==='zh'?s.roleZh:s.roleEn)+'</p><p style="margin-top:6px">'+(L==='zh'?s.dzh:s.den)+'</p></button>';
+ });
+ html+='</div>';
+ if(both) html+='<button class="btn btn-red" onclick="go(\'timeline\')">'+T('謊言已拆穿 → 進入推理板','Lies Broken → Deduction Board')+'</button>';
+ else html+='<button class="btn btn-ghost" onclick="go(\'investigate\')">← '+T('回搜查補證據','Back to Search for Evidence')+'</button>';
+ return html;
+}
+
+function viewSuspect(){
+ var s=SUSPECTS.find(function(x){return x.id===S.suspect});
+ var html='<button class="btn btn-ghost" style="width:auto;padding:10px 16px" onclick="go(\'suspects\')">← '+T('回四人名單','Back to Suspects')+'</button>'+
+ '<h2 style="margin-top:14px">'+s.icon+' '+(L==='zh'?s.zh:s.en)+'</h2><p class="lead"><b>'+(L==='zh'?s.roleZh:s.roleEn)+'</b></p><div class="dialogue">'+(L==='zh'?s.dzh:s.den)+'</div>';
+ if(S.suspect==='zhou'){
+   html+='<div class="dialogue">周伯：'+T('「戌時，昭明少爺親自端茶，說叔父寫字口渴。亥時紅影飄過，我聽見書房『咔』一聲，像門閂落下。子時我叫門無人應，破門才見老爺……老爺那晚本要寫新安排：與商會合股、把帳目交管家與曼娘核對，昭明經手的帳，要全查。」','“At Xu hour, young master Zhaoming carried the tea himself. At Hai hour the red shadow passed and I heard a click — like a bolt dropping. At Zi hour no one answered, so we forced the door. That night the master planned a new arrangement: partner with the guild, let the steward and Manniang audit the accounts — including everything Zhaoming handled.”')+'</div>';
+ }
+ if(S.suspect==='su'){
+   html+='<div class="dialogue">蘇曼娘：'+T('「酉時我談完合股就離開盧府，坊門有登記。我穿繡鞋，走路無聲也無印。我與盧彥卿爭的是絲價，不是命。他若死了，合股就黃了——我最不想他死。」','“I left after the partnership talk at You hour; the ward gate logged it. I wear embroidered shoes. I fought Lu over silk prices, not his life. If he dies, the partnership dies — I wanted him alive most.”')+'</div>'+
+   (hasEv('ledger')?'<div class="feedback info">'+T('你想到帳本缺頁：蘇曼娘說缺頁與她無關，她昨夜根本沒碰帳本，帳房鑰匙只有盧家人有。','You recall the missing page: Su says she never touched the ledger — only Lu family members have the accounts-room key.')+'</div>':'<div class="feedback info">'+T('🔒 有個關於帳本的問題，要先找到「帳本缺頁」才能問。','🔒 A ledger question unlocks after finding the Missing Ledger Page.')+'</div>');
+ }
+ if(S.suspect==='chen'){
+   html+='<div class="dialogue">陳九郎：'+T('「我……我沒給盧府做過什麼大燈籠！我只做坊市小燈！」他眼神閃爍，手在發抖。','“I… I never made any big lantern for the Lu family! Only small market lanterns!” His eyes dart; his hands shake.')+'</div>';
+   if(!S.contra.order){
+     html+='<button class="btn btn-red" onclick="startContra(\'order\')">⚡ '+T('出示證據 · 對質他的謊言','Present Evidence · Confront His Lie')+'</button>';
+     html+='<button class="btn btn-ghost" onclick="hintFor(\'contra_order\')">💡 '+T('對質提示','Confrontation Hint')+'</button>';
+   } else html+='<div class="feedback ok">✅ '+T('他已招認：昭明出高價訂燈籠與磷粉，說是「祭祖嚇走晦氣」，要他保密。他只造燈，不知會用來殺人佈局。','He confessed: Zhaoming paid highly for the lantern & phosphorus, claiming it was an ancestor ritual to scare away bad luck. Chen only built it; he did not know the murder plan.')+'</div>';
+ }
+ if(S.suspect==='zhaoming'){
+   html+='<div class="dialogue">盧昭明：'+T('「我整夜在自己房中讀書，鞋都沒沾泥，根本沒去過書房那邊！茶……茶是下人送的，與我無關！」但周伯剛說，茶是他親手端的。','“I read in my room all night, my shoes never touched mud, I never went near the study! The tea… servants brought it, not me!” But Uncle Zhou just said Zhaoming carried the tea himself.')+'</div>';
+   if(hasEv('iou')) html+='<div class="dialogue">'+T('你提起賭坊欠條，他臉色大變：「那……那是小事！叔父不知道！」——但帳本缺頁，撕的正是他的帳。','You mention the gambling IOU. He pales: “That… that is minor! My uncle did not know!” — yet the torn ledger page is exactly his accounts.')+'</div>';
+   if(hasEv('seal')) html+='<div class="dialogue">'+T('你提起偽造地契，他強笑：「地契是叔父准我賣的！」可盧彥卿若准了，何必用偽造的、藏在暗格？','You mention the forged deed. He forces a smile: “My uncle allowed the sale!” If allowed, why forge it and hide it?')+'</div>';
+   if(!S.contra.boots){
+     html+='<button class="btn btn-red" onclick="startContra(\'boots\')">⚡ '+T('出示證據 · 對質「沒去過書房」','Present Evidence · Confront “Never Went to Study”')+'</button>';
+     html+='<button class="btn btn-ghost" onclick="hintFor(\'contra_boots\')">💡 '+T('對質提示','Confrontation Hint')+'</button>';
+   } else html+='<div class="feedback ok">✅ '+T('靴印一出，他癱坐下來：「我只是去窗外拉線……我沒想……」他承認去過窗外，卻還不認下毒。證據鏈還差最後的時序。','At the boot print, he collapses: “I only pulled the thread outside the window…” He admits being outside, but not yet the poisoning. The timeline will close the chain.')+'</div>';
+ }
+ html+='<button class="btn btn-ghost" onclick="go(\'suspects\')">← '+T('回四人名單','Back')+'</button>';
+ return html;
+}
+function startContra(type){ S.contraType=type; S.view='contradiction'; render(); window.scrollTo(0,0); }
+function viewContradiction(){
+ var isBoots=S.contraType==='boots';
+ var html='<span class="seal">'+T('第四卷 · 對質','Chapter 4 · Confrontation')+'</span><h2 style="margin-top:12px">'+(isBoots? T('對質盧昭明：他說沒去過書房窗外','Confront Zhaoming: “Never Outside the Study”') : T('對質陳九郎：他說沒做過盧府大燈籠','Confront Chen: “Never Made a Lu Lantern”'))+'</h2>'+
+ '<p class="lead">'+T('從你收集的證據中，選出一件能直接拆穿謊言的證據。選錯扣 5 分，但可以再試，不會卡死。','Choose ONE collected evidence that directly breaks the lie. Wrong choice: −5 points, but you can retry.')+'</p>';
+ if(S.contraMsg) html+='<div class="feedback '+(S.contraBad?'bad':'ok')+'">'+S.contraMsg+'</div>';
+ html+='<div class="evGrid">';
+ S.ev.forEach(function(id){ var e=EVIDENCE.find(function(x){return x.id===id}); html+='<button class="evPick" onclick="tryContra(\''+id+'\')">'+e.icon+' <b>'+(L==='zh'?e.zh:e.en)+'</b><br><small>'+(L==='zh'?e.dzh:e.den)+'</small></button>'; });
+ html+='</div><button class="btn btn-ghost" onclick="hintFor(\''+(isBoots?'contra_boots':'contra_order')+'\')">💡 '+T('提示','Hint')+'</button><button class="btn btn-ghost" onclick="go(\'suspects\')">← '+T('先回去','Back')+'</button>';
+ S.contraMsg=null; S.contraBad=false; return html;
+}
+function tryContra(id){
+ var correct = (S.contraType==='boots' && id==='boots') || (S.contraType==='order' && id==='order');
+ if(correct){ S.contra[S.contraType]=true; S.contraMsg=null; go('suspects'); }
+ else { penalize(5); S.contraBad=true; S.contraMsg=T('❌ 這件證據拆不穿這句謊言。對方冷笑：「這與我說的有何關係？」扣 5 分，再想想哪件證據與他的話正面衝突。','❌ This evidence does not break this lie. He sneers: “How is that related?” −5 points. Think which evidence directly contradicts his words.'); render(); }
+}
+
+var TIMELINE=[
+ {id:'su_leave', zh:'酉時 · 蘇曼娘談成合股，離開盧府（坊門有登記）', en:'You hour · Su agrees partnership & leaves Lu house (gate logged)'},
+ {id:'will', zh:'戌時初 · 盧彥卿在書房寫新家產安排，要徹查昭明經手的帳', en:'Early Xu · Lu writes new inheritance plan, to audit Zhaoming\'s accounts'},
+ {id:'tea', zh:'戌時 · 昭明親自端烏頭毒茶進書房「請安」', en:'Xu hour · Zhaoming personally brings aconite tea to the study'},
+ {id:'ghost', zh:'亥時 · 紅燈籠鬼影飄過屋簷，絲線拉動門閂落下，製造密室', en:'Hai hour · Red lantern ghost drifts past; thread pulls bolt down — fake locked room'},
+ {id:'found', zh:'子時 · 周伯叫門無應，破門發現盧彥卿已死', en:'Zi hour · Zhou gets no answer, forces door, finds Lu dead'},
+];
+var TIMELINE_ORDER=['su_leave','will','tea','ghost','found'];
+var TIMELINE_SHUFFLED=['ghost','su_leave','found','tea','will'];
+function viewTimeline(){
+ var html='<span class="seal">'+T('第五卷 · 推理板','Chapter 5 · Deduction Board')+'</span><h2 style="margin-top:12px">'+T('排好那一夜的時序','Order That Night')+'</h2>'+
+ '<p class="lead">'+T('依正確先後，依序點選 5 件事。你點的順序會顯示號碼。排錯可重設，不扣死。排對才能進入最終指認。','Tap the 5 events in correct chronological order. Numbers show your picks. Reset if wrong — no dead end. Solve to unlock the final accusation.')+'</p>';
+ if(S.tlMsg) html+='<div class="feedback '+(S.tlBad?'bad':'ok')+'">'+S.tlMsg+'</div>';
+ TIMELINE_SHUFFLED.forEach(function(id){ var ev=TIMELINE.find(function(x){return x.id===id}); var idx=S.timelinePick.indexOf(id);
+   html+='<button class="timelineBtn '+(idx>=0?'picked':'')+'" onclick="pickTimeline(\''+id+'\')">'+(idx>=0?'<span class="orderNum">'+(idx+1)+'</span>':'')+(L==='zh'?ev.zh:ev.en)+'</button>'; });
+ html+='<button class="btn btn-ghost" onclick="S.timelinePick=[];S.tlMsg=null;render()">↺ '+T('重設順序','Reset Order')+'</button>';
+ if(S.timelinePick.length===5) html+='<button class="btn btn-red" onclick="checkTimeline()">'+T('確認時序','Check Timeline')+'</button>';
+ html+='<button class="btn btn-ghost" onclick="hintFor(\'timeline\')">💡 '+T('提示','Hint')+'</button>';
+ if(S.timelineSolved) html+='<button class="btn btn-red" onclick="go(\'accuse\')">'+T('進入最終指認 →','Final Accusation →')+'</button>';
+ S.tlMsg=null; S.tlBad=false; return html;
+}
+function pickTimeline(id){ if(S.timelinePick.indexOf(id)<0 && S.timelinePick.length<5) S.timelinePick.push(id); render(); }
+function checkTimeline(){
+ var ok=TIMELINE_ORDER.every(function(id,i){return S.timelinePick[i]===id});
+ if(ok){ S.timelineSolved=true; S.tlMsg=T('✅ 時序成立！毒茶在前、鬼影在後——鬼影只是掩護，是兇手在窗外拉線落閂、飄起燈籠，讓所有人以為鬼魂來過。下毒的人，必須在戌時進過書房。','✅ Timeline fits! Poison tea first, ghost later — the ghost was cover while the culprit pulled the thread outside and floated the lantern. The poisoner must have entered the study at Xu hour.'); render(); }
+ else { penalize(5); S.tlBad=true; S.tlMsg=T('❌ 時序有矛盾：例如鬼影不可能在下毒之前，發現屍體一定在最後。扣 5 分，調整後再試。','❌ Contradiction: the ghost cannot come before the poisoning, and the body is found last. −5 points, try again.'); S.timelinePick=[]; render(); }
+}
+
+function viewAccuse(){
+ var html='<span class="seal">'+T('第六卷 · 指認','Chapter 6 · Accusation')+'</span><h2 style="margin-top:12px">'+T('最終指認','Final Accusation')+'</h2>'+
+ '<p class="lead">'+T('兇手、動機、手法三者全對，才算破案。選錯可以回看證據冊再試，不會直接結束。','Culprit + Motive + Method must ALL be correct. If wrong, review your notebook and retry.')+'</p>';
+ if(S.accMsg) html+='<div class="feedback bad">'+S.accMsg+'</div>';
+ html+='<label>'+T('誰是兇手？','Who is the culprit?')+'</label><select id="accCulprit"><option value="">— '+T('請選擇','Choose')+' —</option>'+
+ '<option value="zhaoming" '+(S.acc.culprit==='zhaoming'?'selected':'')+'>'+T('盧昭明（侄子）','Lu Zhaoming (nephew)')+'</option>'+
+ '<option value="su" '+(S.acc.culprit==='su'?'selected':'')+'>'+T('蘇曼娘（商會會首）','Su Manniang (guild leader)')+'</option>'+
+ '<option value="chen" '+(S.acc.culprit==='chen'?'selected':'')+'>'+T('陳九郎（燈籠匠）','Chen Jiulang (craftsman)')+'</option>'+
+ '<option value="zhou" '+(S.acc.culprit==='zhou'?'selected':'')+'>'+T('周福（老管家）','Zhou Fu (steward)')+'</option></select>';
+ html+='<label>'+T('動機是什麼？','What was the motive?')+'</label><select id="accMotive"><option value="">— '+T('請選擇','Choose')+' —</option>'+
+ '<option value="will" '+(S.acc.motive==='will'?'selected':'')+'>'+T('阻止盧彥卿更改家產安排與徹查帳目，掩蓋侵吞祖產與賭債，保住繼承','Stop the inheritance change & audit, hide embezzlement and gambling debt, keep the inheritance')+'</option>'+
+ '<option value="silk" '+(S.acc.motive==='silk'?'selected':'')+'>'+T('絲綢價格爭執，殺人報復商業對手','Silk-price dispute — revenge on a business rival')+'</option>'+
+ '<option value="wage" '+(S.acc.motive==='wage'?'selected':'')+'>'+T('工錢被拖欠，匠人懷恨殺人','Unpaid wages — craftsman\'s revenge')+'</option>'+
+ '<option value="loyal" '+(S.acc.motive==='loyal'?'selected':'')+'>'+T('老管家護主，殺害家主以守舊規矩','Steward killed his master to preserve old rules')+'</option></select>';
+ html+='<label>'+T('手法是什麼？','What was the method?')+'</label><select id="accMethod"><option value="">— '+T('請選擇','Choose')+' —</option>'+
+ '<option value="poison_thread" '+(S.acc.method==='poison_thread'?'selected':'')+'>'+T('烏頭毒茶毒殺，再以絲線落閂造密室、紅燈籠磷粉造鬼影','Aconite tea poisoning, then thread-dropped bolt for locked room + phosphorus red lantern for ghost')+'</option>'+
+ '<option value="ghost" '+(S.acc.method==='ghost'?'selected':'')+'>'+T('真的有鬼魂索命，無人為手法','A real ghost — no human method')+'</option>'+
+ '<option value="strangle" '+(S.acc.method==='strangle'?'selected':'')+'>'+T('潛入勒殺後從正門大方離開','Strangled him and left openly by the main door')+'</option>'+
+ '<option value="incense" '+(S.acc.method==='incense'?'selected':'')+'>'+T('正廳線香慢性毒殺，與茶和燈籠無關','Slow incense poison in the hall, unrelated to tea or lantern')+'</option></select>';
+ html+='<button class="btn btn-red" onclick="submitAccuse()">⚖️ '+T('提出指認','Make the Accusation')+'</button>';
+ html+='<button class="btn btn-ghost" onclick="openNotebook()">📒 '+T('再看證據冊','Review Notebook')+'</button><button class="btn btn-ghost" onclick="hintFor(\'accuse\')">💡 '+T('提示','Hint')+'</button>';
+ S.accMsg=null; return html;
+}
+function submitAccuse(){
+ var c=document.getElementById('accCulprit').value, m=document.getElementById('accMotive').value, me=document.getElementById('accMethod').value;
+ S.acc={culprit:c,motive:m,method:me};
+ if(!c||!m||!me){ S.accMsg=T('請三項都選好再指認。','Please choose all three.'); render(); return; }
+ if(c==='zhaoming' && m==='will' && me==='poison_thread'){ go('ending'); }
+ else { penalize(10); S.accMsg=T('❌ 指認不成立，扣 10 分。金吾衛搖頭：「證據對不上。」請回看證據冊：誰同時符合賭債、私印、燈籠訂單與靴印？動機與手法也要與證據一一對應。','❌ Accusation fails, −10 points. “The evidence does not fit.” Who matches debt + seal + lantern order + boot print all at once? Motive and method must also match the evidence.'); render(); }
+}
+function viewEnding(){
+ var rank=S.score>=95?'S':(S.score>=85?'A':(S.score>=70?'B':'C'));
+ var rankWord=L==='zh'?({S:'神探',A:'明察',B:'破案',C:'險勝'}[rank]):({S:'Master Detective',A:'Sharp Eye',B:'Case Solved',C:'Narrow Solve'}[rank]);
+ return '<span class="seal">'+T('結案 · 真相','Case Closed · Truth')+'</span>'+
+ '<div class="rank" style="margin-top:14px">'+rank+'</div><p style="text-align:center;font-weight:900;font-size:20px;margin:4px 0">'+rankWord+' · '+T('最終分數','Final Score')+' '+S.score+'</p>'+
+ '<p style="text-align:center;color:var(--ink2)">'+T('提示使用','Hints used')+': '+S.hints+' · '+T('失誤','Mistakes')+': '+S.mistakes+'</p>'+
+ '<h3>'+T('完整真相','The Full Truth')+'</h3>'+
+ '<p class="lead">'+T('兇手是<b>盧昭明</b>。他盜用私印偽造地契賣祖產（偽造地契），又欠下三百貫賭債（欠條），還撕去帳本中自己經手的那一頁（帳本缺頁）。盧彥卿昨夜察覺異常，決定寫新安排：與商會合股、徹查昭明帳目——一旦落筆，昭明將失去繼承、身敗名裂。','The culprit is <b>Lu Zhaoming</b>. He forged a deed with the private seal to sell ancestral land, owed 300 strings in gambling debt, and tore out his ledger page. Lu Yanqing discovered this and planned a new arrangement — partnership with the guild and a full audit of Zhaoming — which would have ruined him and cost him the inheritance.')+'</p>'+
+ '<p class="lead">'+T('戌時，昭明親自端入下了<b>烏頭</b>的茶（茶盞）。盧彥卿毒發伏案。昭明從窗離開，在窗外以<b>梅花靴</b>留下腳印（靴印），放起向陳九郎訂製的<b>紅燈籠並灑磷粉</b>（訂單＋碎片）製造鬼影，再以<b>絲線拉動門閂</b>（門閂痕）造出密室假象。陳九郎只造燈、不知殺人；蘇曼娘穿繡鞋、酉時已離府且最希望合股成功；周伯四十年忠僕，證詞反而鎖定了送茶的人。四方證據，環環相扣——沒有鬼，只有怕失去門第與家產的人心。','At Xu hour Zhaoming brought the <b>aconite tea</b>. After Lu collapsed, Zhaoming left by the window — leaving the <b>plum-blossom boot print</b> — floated the <b>phosphorus red lantern</b> he had ordered from Chen to fake a ghost, and pulled the <b>silk thread to drop the bolt</b> for a fake locked room. Chen only built the lantern; Su wore embroidered shoes, had left at You hour, and wanted the partnership alive; Zhou\'s testimony pinned the tea-bringer. No ghost — only a man afraid of losing clan status and inheritance.')+'</p>'+
+ '<div class="feedback ok">'+T('🏮 盧昭明被金吾衛帶走。崇德坊的燈，一盞盞重新亮起。去天尺五，離天很近，離人心——更近。','🏮 Zhaoming is taken away. Lanterns light up again in Chongde Ward. Five feet from heaven — and even closer to the human heart.')+'</div>'+
+ '<button class="btn btn-red" onclick="restartGame()">↺ '+T('再玩一次','Play Again')+'</button>'+
+ '<button class="btn btn-ghost" onclick="openNotebook()">📒 '+T('回顧證據冊','Review Notebook')+'</button>';
+}
+uiText(); render();
+</script>
+</body>
+</html>

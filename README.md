@@ -1,2 +1,2 @@
 # My-games
-any kinds of games
+Original games
